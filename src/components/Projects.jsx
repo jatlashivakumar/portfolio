@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState } from 'react'
+import { motion } from 'framer-motion'
 import Layout from './Layout'
 
 const C = [
@@ -13,7 +13,7 @@ const C = [
 const projects = [
   {
     id:'flowdesk', name:'FlowDesk', tag:'Enterprise Work OS · Linear / Jira-style',
-    desc:'Full-stack TypeScript monorepo — PostgreSQL + Prisma, Redis + BullMQ real-time workers, typed Socket.IO events, optimistic concurrency control, cursor pagination, AWS S3 presigned uploads. Containerised with Docker Compose, Nginx reverse proxy, and GitHub Actions CI/CD.',
+    desc:'Full-stack TypeScript monorepo — PostgreSQL + Prisma, Redis + BullMQ real-time workers, typed Socket.IO events, optimistic concurrency control, cursor pagination, JWT rotation, AWS S3 presigned uploads. Containerised with Docker Compose and served behind Nginx. GitHub Actions runs lint, type checks, builds and Docker image pushes on pull requests.',
     techs:['React.js','TypeScript','Node.js','PostgreSQL','Prisma','Redis','BullMQ','Socket.IO','AWS S3','Docker','Nginx','GitHub Actions'],
     ci:[ 0,1,2,3,4,0,1,2,3,4,0,1],
     github:'https://github.com/jatlashivakumar/flowdesk-collaborative-platform',
@@ -65,7 +65,7 @@ function FlowdeskVis() {
       <div className="relative flex gap-3 items-end">
         {[['#2260ff','To Do',3],['#00e5ff','In Progress',2],['#4ade80','Done',4]].map(([color,label,count])=>(
           <div key={label} className="flex flex-col gap-1.5">
-            <div style={{fontFamily:'JetBrains Mono',fontSize:'.55rem',color:'rgba(238,240,255,0.4)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:4}}>{label}</div>
+            <div style={{fontFamily:'var(--mono)',fontSize:'.55rem',color:'rgba(238,240,255,0.4)',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:4}}>{label}</div>
             {Array.from({length:count}).map((_,i)=>(
               <div key={i} className="rounded-md" style={{width:60,height:20,background:`${color}20`,border:`1px solid ${color}40`}}/>
             ))}
@@ -87,13 +87,12 @@ function NexusVis() {
     </div>
   )
 }
-function PulseVis() {
+function StellarVis() {
   return (
-    <div className="w-full h-full flex items-center justify-center" style={{background:'radial-gradient(ellipse at 50%,rgba(255,107,43,.14),transparent 70%)'}}>
-      <div className="relative flex items-center justify-center" style={{width:110,height:110}}>
-        {[0,1,2,3].map(i=><div key={i} className="absolute rounded-full" style={{width:26+i*20,height:26+i*20,border:'1px solid rgba(255,107,43,0.65)',animation:'pulseRing 2.4s ease-out infinite',animationDelay:`${i*.6}s`}}/>)}
-        <div className="rounded-full" style={{width:16,height:16,background:'#ff6b2b',boxShadow:'0 0 20px #ff6b2b,0 0 40px rgba(255,107,43,.4)',position:'relative',zIndex:1}}/>
-      </div>
+    <div className="stellar-visual">
+      <span className="stellar-planet" />
+      <span className="stellar-orbit"><span /></span>
+      <span className="stellar-orbit"><span /></span>
     </div>
   )
 }
@@ -110,89 +109,87 @@ function GridVis({color}) {
   )
 }
 
-function Card({p,index}) {
-  const ref = useRef(null)
-  const onMove = e => {
-    const r=ref.current.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top
-    ref.current.style.transform=`perspective(900px) rotateX(${(y-r.height/2)/r.height*-5}deg) rotateY(${(x-r.width/2)/r.width*5}deg) scale(1.015)`
-    ref.current.style.transition='transform .08s ease'
-    const gl=ref.current.querySelector('.glow')
-    if(gl){gl.style.setProperty('--gx',(x/r.width*100)+'%');gl.style.setProperty('--gy',(y/r.height*100)+'%');gl.style.opacity='1'}
-  }
-  const onLeave = () => {
-    ref.current.style.transform='perspective(900px) rotateX(0) rotateY(0) scale(1)'
-    ref.current.style.transition='transform .5s cubic-bezier(.16,1,.3,1)'
-    const gl=ref.current.querySelector('.glow'); if(gl) gl.style.opacity='0'
-  }
+function Card({ p, index }) {
   return (
-    <motion.div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave}
-      initial={{opacity:0,y:60}} whileInView={{opacity:1,y:0}} viewport={{once:true}}
-      transition={{duration:.8,delay:index*.08,ease:[.16,1,.3,1]}}
-      className="tilt-card rounded-2xl overflow-hidden relative cursor-none"
-      style={{background:'rgba(255,255,255,0.025)',border:'1px solid rgba(255,255,255,0.06)',transition:'border-color .3s'}}
-      onMouseEnter={e=>e.currentTarget.style.borderColor='rgba(255,255,255,0.1)'}
-      onMouseLeave={e=>e.currentTarget.style.borderColor='rgba(255,255,255,0.06)'}>
-      <div className="glow absolute inset-0 pointer-events-none" style={{opacity:0,background:`radial-gradient(circle at var(--gx,50%) var(--gy,50%),${p.color}12,transparent 55%)`,zIndex:0,transition:'opacity .3s'}}/>
-      <div className="absolute top-0 left-0 right-0 overflow-hidden" style={{height:1,zIndex:2}}>
-        <div style={{height:'100%',background:`linear-gradient(90deg,transparent,${p.color},transparent)`,animation:'beamSlide 3.5s ease-in-out infinite'}}/>
+    <motion.article
+      layout="position"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: .35, delay: Math.min(index, 4) * .045 }}
+      className="project-card"
+      style={{ '--project-accent': p.color }}
+    >
+      <div className="project-visual" aria-hidden="true">
+        {p.visual==='flowdesk'?<FlowdeskVis/>:p.visual==='nexus'?<NexusVis/>:p.visual==='stellar'?<StellarVis/>:<GridVis color={p.color}/>}
       </div>
-      <div style={{position:'relative',zIndex:1}}>
-        <div className="overflow-hidden" style={{height:p.featured?190:155,borderBottom:'1px solid rgba(255,255,255,0.06)'}}>
-          {p.visual==='flowdesk'?<FlowdeskVis/>:p.visual==='nexus'?<NexusVis/>:p.visual==='pulse'?<PulseVis/>:<GridVis color={p.color}/>}
-        </div>
-        <div style={{padding:'22px 26px'}}>
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {p.techs.map((t,i)=>{const c=C[p.ci[i]||i%5]; return <span key={t} className="inline-flex items-center px-2.5 py-0.5 rounded-full" style={{fontFamily:'JetBrains Mono',fontSize:'.6rem',background:c.bg,color:c.text,border:`1px solid ${c.border}`}}>{t}</span>})}
-          </div>
-          <h3 className="font-bold tracking-tight leading-tight mb-1" style={{fontFamily:'Space Grotesk',fontSize:p.featured?'1.5rem':'1.2rem',color:'#eef0ff'}}>{p.name}</h3>
-          <p className="mb-3" style={{fontFamily:'JetBrains Mono',fontSize:'.62rem',color:p.color,letterSpacing:'.04em'}}>{p.tag}</p>
-          <p className="leading-[1.65] mb-5" style={{fontSize:'.86rem',color:'rgba(238,240,255,0.6)'}}>{p.desc}</p>
-          <div className="flex items-center justify-between">
-            <a href={p.github} target="_blank" rel="noopener noreferrer"
-              className="cursor-none inline-flex items-center gap-2 rounded-lg font-semibold no-underline hover:-translate-y-0.5 transition-transform"
-              style={{fontFamily:'Space Grotesk',fontSize:'.8rem',padding:'9px 20px',background:'rgba(255,255,255,0.06)',color:'#eef0ff',border:'1px solid rgba(255,255,255,0.1)'}}>
-              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
-              GitHub
-            </a>
-            <div className="flex items-center justify-center rounded-full" style={{width:32,height:32,border:'1px solid rgba(255,255,255,0.06)',color:'rgba(238,240,255,0.3)'}}>
-              <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/></svg>
-            </div>
-          </div>
-        </div>
+      <div className="project-body">
+        <h3 className="project-title">{p.name}</h3>
+        <p className="project-tag">{p.tag}</p>
+        <p className="leading-[1.65] mb-5 text-sm">{p.desc}</p>
+        <ul className="flex flex-wrap gap-1.5 mb-5" aria-label="Technologies">
+          {p.techs.map((technology, index) => {
+            const color = C[p.ci[index] ?? index % C.length]
+            return (
+              <li key={technology} className="project-chip" style={{ background: color.bg, color: color.text, borderColor: color.border }}>
+                {technology}
+              </li>
+            )
+          })}
+        </ul>
+        <a href={p.github} target="_blank" rel="noopener noreferrer" className="project-link" aria-label={`${p.name} on GitHub`}>
+          GitHub <span aria-hidden="true">↗</span>
+        </a>
       </div>
-    </motion.div>
+    </motion.article>
   )
 }
 
 export default function Projects() {
   const [filter,setFilter] = useState('All')
-  const list = filter==='Featured'?projects.filter(p=>p.featured):projects
+  const [query, setQuery] = useState('')
+  const terms = query.trim().toLowerCase().split(/\s+/)
+  const list = projects.filter(project => {
+    const searchable = [project.name, project.tag, project.desc, ...project.techs].join(' ').toLowerCase()
+    return (filter === 'All' || project.featured) && terms.every(term => searchable.includes(term))
+  })
   return (
-    <section id="projects" className="py-32 mt-8">
+    <section id="projects" tabIndex={-1} className="py-32 mt-8">
       <Layout>
         <motion.div initial={{opacity:0,y:40}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:.8}} className="mb-16">
-          <div className="flex items-center gap-2.5 mb-4" style={{fontFamily:'JetBrains Mono',fontSize:'.68rem',color:'#00e5ff',letterSpacing:'.2em',textTransform:'uppercase'}}>
+          <div className="flex items-center gap-2.5 mb-4" style={{fontFamily:'var(--mono)',fontSize:'.68rem',color:'#00e5ff',letterSpacing:'.2em',textTransform:'uppercase'}}>
             <span style={{width:28,height:1,background:'#00e5ff',display:'block',flexShrink:0}}/>Selected Work
           </div>
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <h2 className="font-bold leading-tight" style={{fontFamily:'Space Grotesk',fontSize:'clamp(2rem,4vw,3.2rem)',letterSpacing:'-0.04em',color:'#eef0ff'}}>
+            <h2 className="font-bold leading-tight" style={{fontFamily:'var(--display)',fontSize:'clamp(2rem,4vw,3.2rem)',letterSpacing:'-0.04em',color:'#eef0ff'}}>
               Projects that<br/><span className="grad-text">push limits.</span>
             </h2>
-            <div className="flex gap-2 flex-wrap">
+            <div className="project-tools" role="group" aria-label="Filter projects">
+              <input type="search" aria-label="Search projects" placeholder="Search projects or tech" value={query} onChange={event => setQuery(event.target.value)} />
               {['All','Featured'].map(f=>(
-                <button key={f} onClick={()=>setFilter(f)} className="cursor-none px-4 py-2 rounded-full font-medium transition-all duration-200"
-                  style={{fontFamily:'Space Grotesk',fontSize:'.78rem',background:filter===f?'#2260ff':'transparent',color:filter===f?'#fff':'rgba(238,240,255,0.6)',border:`1px solid ${filter===f?'#2260ff':'rgba(255,255,255,0.06)'}`}}>
+                <button key={f} type="button" aria-pressed={filter === f} onClick={()=>setFilter(f)} className="px-4 py-2 rounded-full font-medium transition-all duration-200"
+                  style={{fontFamily:'var(--display)',fontSize:'.78rem',background:filter===f?'#2260ff':'transparent',color:filter===f?'#fff':'rgba(238,240,255,0.6)',border:`1px solid ${filter===f?'#2260ff':'rgba(255,255,255,0.06)'}`}}>
                   {f}
                 </button>
               ))}
             </div>
           </div>
         </motion.div>
-        <AnimatePresence mode="wait">
-          <div key={filter} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {list.map((p,i)=><Card key={p.id} p={p} index={i}/>)}
+        <p role="status" className="mb-4 text-sm text-slate-300">
+          {list.length === 1 ? '1 project' : `${list.length} projects`}
+        </p>
+        {list.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {list.map((project, index) => <Card key={project.id} p={project} index={index} />)}
           </div>
-        </AnimatePresence>
+        ) : (
+          <div className="project-card p-6">
+            <p>No projects match your search.</p>
+            <button type="button" className="mt-3 self-start underline" onClick={() => {
+              setQuery('')
+              setFilter('All')
+            }}>Clear filters</button>
+          </div>
+        )}
       </Layout>
     </section>
   )

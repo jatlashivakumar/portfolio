@@ -2,11 +2,14 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import Layout from './Layout'
+import { resumeUrl } from '../resume'
+
+const copyrightYear = new Date().getFullYear()
 
 const resumeLinks = [
   {
     label: 'Full Stack Developer Resume',
-    href: `${import.meta.env.BASE_URL}resumes/Jatla_Shivakumar_FullStack_Resume.pdf`,
+    href: resumeUrl,
     description: 'React · Node.js · PostgreSQL · MongoDB',
   },
 ]
@@ -49,14 +52,14 @@ export default function Contact() {
   ]
 
   return (
-    <section id="contact" className="py-28 relative">
+    <section id="contact" tabIndex={-1} className="py-28 relative">
       <div
         className="absolute pointer-events-none"
         style={{
           top: '30%',
           left: '50%',
           transform: 'translate(-50%,-50%)',
-          width: 700,
+          width: 'min(700px, 100%)',
           height: 400,
           background: 'radial-gradient(ellipse,rgba(34,96,255,0.08),transparent 70%)',
         }}
@@ -82,7 +85,7 @@ export default function Contact() {
           <div
             className="flex items-center justify-center gap-2.5 mb-6"
             style={{
-              fontFamily: 'JetBrains Mono',
+              fontFamily: 'var(--mono)',
               fontSize: '.68rem',
               color: '#00e5ff',
               letterSpacing: '.2em',
@@ -96,7 +99,7 @@ export default function Contact() {
           <h2
             className="font-bold leading-tight mb-5"
             style={{
-              fontFamily: 'Space Grotesk',
+              fontFamily: 'var(--display)',
               fontSize: 'clamp(2.5rem,5vw,4.5rem)',
               letterSpacing: '-0.04em',
               color: '#eef0ff',
@@ -129,9 +132,9 @@ export default function Contact() {
 
           <button
             onClick={copyEmail}
-            className="cursor-none inline-flex items-center justify-center gap-2 rounded-xl text-white font-semibold mb-12 border-none hover:-translate-y-0.5 transition-all duration-200"
+            className="inline-flex items-center justify-center gap-2 rounded-xl text-white font-semibold mb-12 border-none hover:-translate-y-0.5 transition-all duration-200"
             style={{
-              fontFamily: 'Space Grotesk',
+              fontFamily: 'var(--display)',
               fontSize: '1rem',
               padding: '16px 36px',
               background: '#2260ff',
@@ -142,11 +145,12 @@ export default function Contact() {
           </button>
 
           {/* Resume section - only one heading and one card */}
+          <span role="status" className="sr-only">{copied ? 'Email copied' : ''}</span>
           <div className="mb-14">
             <h3
               className="font-semibold mb-5"
               style={{
-                fontFamily: 'Space Grotesk',
+                fontFamily: 'var(--display)',
                 fontSize: '1.05rem',
                 color: '#eef0ff',
               }}
@@ -161,7 +165,7 @@ export default function Contact() {
                   href={resume.href}
                    target="_blank"
                   rel="noopener noreferrer"
-                  className="group cursor-none flex flex-col items-center text-center gap-3 rounded-2xl no-underline transition-all duration-300 hover:-translate-y-1.5 w-full max-w-sm"
+                  className="group flex flex-col items-center text-center gap-3 rounded-2xl no-underline transition-all duration-300 hover:-translate-y-1.5 w-full max-w-sm"
                   style={{
                     padding: '28px 24px',
                     background: 'linear-gradient(145deg, rgba(34,96,255,0.14), rgba(255,255,255,0.025))',
@@ -193,7 +197,7 @@ export default function Contact() {
                   <span
                     className="font-semibold"
                     style={{
-                      fontFamily: 'Space Grotesk',
+                      fontFamily: 'var(--display)',
                       fontSize: '1rem',
                       color: '#eef0ff',
                     }}
@@ -203,7 +207,7 @@ export default function Contact() {
 
                   <span
                     style={{
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: 'var(--mono)',
                       fontSize: '.68rem',
                       color: 'rgba(238,240,255,0.55)',
                     }}
@@ -214,7 +218,7 @@ export default function Contact() {
                   <span
                     className="mt-2 rounded-lg px-5 py-2 font-semibold transition-colors duration-200 group-hover:bg-cyan-400 group-hover:text-slate-950"
                     style={{
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: 'var(--mono)',
                       fontSize: '.72rem',
                       color: '#00e5ff',
                       border: '1px solid rgba(0,229,255,0.3)',
@@ -235,7 +239,7 @@ export default function Contact() {
                 href={link.href}
                 target={link.href.startsWith('tel:') ? undefined : '_blank'}
                 rel={link.href.startsWith('tel:') ? undefined : 'noopener noreferrer'}
-                className="cursor-none flex items-center gap-3.5 rounded-2xl no-underline transition-all duration-200 hover:-translate-y-1"
+                className="flex items-center gap-3.5 rounded-2xl no-underline transition-all duration-200 hover:-translate-y-1"
                 style={{
                   padding: '20px',
                   background: 'rgba(255,255,255,0.025)',
@@ -256,7 +260,7 @@ export default function Contact() {
                   <div
                     className="font-semibold mb-0.5"
                     style={{
-                      fontFamily: 'Space Grotesk',
+                      fontFamily: 'var(--display)',
                       fontSize: '.88rem',
                       color: '#eef0ff',
                     }}
@@ -266,7 +270,7 @@ export default function Contact() {
                   <div
                     className="truncate"
                     style={{
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: 'var(--mono)',
                       fontSize: '.62rem',
                       color: 'rgba(238,240,255,0.6)',
                     }}
@@ -300,18 +304,18 @@ export default function Contact() {
       >
         <span
           style={{
-            fontFamily: 'JetBrains Mono',
+            fontFamily: 'var(--mono)',
             fontSize: '.65rem',
-            color: 'rgba(238,240,255,0.35)',
+            color: 'var(--muted)',
           }}
         >
-          © {new Date().getFullYear()} Jatla Shivakumar — Full Stack Developer
+          © {copyrightYear} Jatla Shivakumar — Full Stack Developer
         </span>
         <span
           style={{
-            fontFamily: 'JetBrains Mono',
+            fontFamily: 'var(--mono)',
             fontSize: '.65rem',
-            color: 'rgba(238,240,255,0.35)',
+            color: 'var(--muted)',
           }}
         >
           Hyderabad, India 🇮🇳

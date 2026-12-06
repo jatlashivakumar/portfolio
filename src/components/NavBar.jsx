@@ -1,95 +1,68 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, useScroll } from 'framer-motion'
 import Layout from './Layout'
+import { resumeUrl } from '../resume'
 
-const links = ['Home', 'About', 'Experience', 'Projects', 'Contact']
+const links = ['Home', 'About', 'Projects', 'Experience', 'Contact']
+const sectionId = label => label.toLowerCase()
 
 export default function NavBar() {
-  const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('Home')
+  const toggle = useRef(null)
+  const { scrollYProgress } = useScroll()
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20)
-    handleScroll()
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    let frame = 0
+    const sections = links.map(label => document.getElementById(sectionId(label)))
+    const sync = () => {
+      frame = 0
+      const marker = window.innerHeight * 0.32
+      const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= marker)
+      const atBottom = window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+      setActive(atBottom ? links.at(-1) : links[Math.max(index, 0)])
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(sync)
+    }
+    sync()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
   }, [])
 
-  const go = id => {
-    setActive(id)
-    setOpen(false)
-    document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' })
-  }
-
   return (
-    <>
-      <motion.nav
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-400"
-        style={{
-          padding: scrolled ? '14px 0' : '18px 0',
-          background: scrolled ? 'rgba(2,2,7,0.92)' : 'rgba(2,2,7,0.65)',
-          backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(255,255,255,0.05)',
-        }}
-      >
-        <Layout className="flex items-center justify-between">
-          <button onClick={() => go('Home')} className="cursor-none bg-transparent border-none p-0" aria-label="Go to home">
-            <span style={{ fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: '1.15rem', letterSpacing: '-0.04em', color: '#eef0ff' }}>
-              JS<span style={{ color: '#00e5ff' }}>.</span>
-            </span>
-          </button>
-
-          <ul className="hidden md:flex items-center gap-9 list-none m-0 p-0">
-            {links.map(link => (
-              <li key={link}>
-                <button
-                  onClick={() => go(link)}
-                  className="cursor-none bg-transparent border-none relative pb-1 transition-colors duration-200"
-                  style={{ fontFamily: 'JetBrains Mono', fontSize: '.73rem', letterSpacing: '.07em', color: active === link ? '#eef0ff' : 'rgba(238,240,255,0.45)' }}
-                >
-                  {link}
-                  {active === link && <motion.div layoutId="nav-ul" className="absolute -bottom-1 left-0 right-0 h-px bg-[#00e5ff]" />}
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          <button onClick={() => setOpen(current => !current)} className="md:hidden cursor-none bg-transparent border-none flex flex-col gap-1 p-1" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open}>
-            {[0, 1, 2].map(item => <span key={item} className="w-5 h-0.5 transition-all duration-300" style={{ background: 'rgba(238,240,255,0.75)' }} />)}
-          </button>
-        </Layout>
-      </motion.nav>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-8"
-            style={{ background: 'rgba(2,2,7,0.97)', backdropFilter: 'blur(20px)' }}
-          >
-            {links.map((link, index) => (
-              <motion.button
-                key={link}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.07 }}
-                onClick={() => go(link)}
-                className="cursor-none bg-transparent border-none font-bold"
-                style={{ fontFamily: 'Space Grotesk', fontSize: '2.5rem', letterSpacing: '-0.03em', color: 'rgba(238,240,255,0.7)' }}
-              >
-                {link}
-              </motion.button>
-            ))}
-            
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+    <nav className="site-nav" aria-label="Portfolio" onKeyDown={event => {
+      if (event.key === 'Escape' && open) {
+        setOpen(false)
+        toggle.current.focus()
+      }
+    }}>
+      <Layout className="nav-inner">
+        <a className="nav-brand" href="#home" onClick={() => setOpen(false)} aria-label="Jatla Shivakumar, home">JS<span>.</span></a>
+        <button ref={toggle} className="nav-toggle" type="button" aria-expanded={open} aria-controls="site-links" onClick={() => setOpen(value => !value)}>
+          {open ? 'Close' : 'Menu'}
+        </button>
+        <ul id="site-links" className="nav-links" data-open={open}>
+          {links.map(label => (
+            <li key={label}>
+              <a href={`#${sectionId(label)}`} aria-current={active === label ? 'location' : undefined} onClick={event => {
+                if (open && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                  document.getElementById(sectionId(label)).focus({ preventScroll: true })
+                  setOpen(false)
+                }
+              }}>{label}</a>
+            </li>
+          ))}
+          <li><a className="nav-resume" href={resumeUrl} target="_blank" rel="noopener">Résumé <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </Layout>
+      <motion.div aria-hidden="true" className="scroll-progress" style={{ scaleX: scrollYProgress }} />
+    </nav>
   )
 }
