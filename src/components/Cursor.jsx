@@ -1,68 +1,28 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef } from 'react'
 
 export default function Cursor() {
-  const dot  = useRef(null)
-  const ring = useRef(null)
-  const pos  = useRef({ x:0, y:0, rx:0, ry:0 })
+  const halo = useRef(null)
 
   useEffect(() => {
-    const onMove = e => {
-      pos.current.x = e.clientX
-      pos.current.y = e.clientY
-      if (dot.current) {
-        dot.current.style.left = e.clientX + 'px'
-        dot.current.style.top  = e.clientY + 'px'
-      }
+    const element = halo.current
+    const move = event => {
+      if (event.pointerType !== 'mouse') return
+      element.style.setProperty('--pointer-x', `${event.clientX}px`)
+      element.style.setProperty('--pointer-y', `${event.clientY}px`)
+      element.dataset.visible = 'true'
+      element.dataset.interactive = Boolean(event.target.closest?.('a, button, input, textarea, select, summary'))
     }
+    const hide = () => { element.dataset.visible = 'false' }
 
-    // Hover detection — add class to body for CSS to pick up
-    const onEnter = e => {
-      const el = e.target
-      if (el.closest('a, button, [data-cursor], input, textarea, select, label')) {
-        document.body.classList.add('cursor-hover')
-      }
-    }
-    const onLeave = e => {
-      const el = e.target
-      if (el.closest('a, button, [data-cursor], input, textarea, select, label')) {
-        document.body.classList.remove('cursor-hover')
-      }
-    }
-    const onDown = () => document.body.classList.add('cursor-click')
-    const onUp   = () => document.body.classList.remove('cursor-click')
-
-    document.addEventListener('mousemove',  onMove)
-    document.addEventListener('mouseover',  onEnter)
-    document.addEventListener('mouseout',   onLeave)
-    document.addEventListener('mousedown',  onDown)
-    document.addEventListener('mouseup',    onUp)
-
-    let raf
-    const animate = () => {
-      pos.current.rx += (pos.current.x - pos.current.rx) * 0.1
-      pos.current.ry += (pos.current.y - pos.current.ry) * 0.1
-      if (ring.current) {
-        ring.current.style.left = pos.current.rx + 'px'
-        ring.current.style.top  = pos.current.ry + 'px'
-      }
-      raf = requestAnimationFrame(animate)
-    }
-    animate()
-
+    window.addEventListener('pointermove', move, { passive: true })
+    document.documentElement.addEventListener('pointerleave', hide)
+    window.addEventListener('blur', hide)
     return () => {
-      document.removeEventListener('mousemove',  onMove)
-      document.removeEventListener('mouseover',  onEnter)
-      document.removeEventListener('mouseout',   onLeave)
-      document.removeEventListener('mousedown',  onDown)
-      document.removeEventListener('mouseup',    onUp)
-      cancelAnimationFrame(raf)
+      window.removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', hide)
+      window.removeEventListener('blur', hide)
     }
   }, [])
 
-  return (
-    <>
-      <div id="cursor-dot"  ref={dot}  />
-      <div id="cursor-ring" ref={ring} />
-    </>
-  )
+  return <div className="cursor-halo" aria-hidden="true" ref={halo} />
 }

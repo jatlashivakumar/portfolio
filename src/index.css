@@ -55,7 +55,7 @@ main > section + section { border-top: 1px solid var(--rule); padding-block: cla
   isolation: isolate;
   min-height: calc(100svh - 4.5rem);
   padding-block: clamp(3rem, 7vh, 6rem);
-  background: radial-gradient(ellipse at 83% 24%, #183856 0%, transparent 52%), #080d17;
+  background: radial-gradient(ellipse at 83% 24%, #183856bd 0%, transparent 65%);
 }
 .hero-art {
   position: absolute;
@@ -160,3 +160,28 @@ main > section + section { border-top: 1px solid var(--rule); padding-block: cla
 .stellar-orbit:last-child { width: 155px; height: 67px; transform: rotate(24deg); border-color: #94bbff63; }
 .stellar-orbit span { position: absolute; width: 6px; height: 6px; left: 21px; bottom: 4px; border-radius: 50%; background: #bffaf5; box-shadow: 0 0 10px #70edec; }
 .stellar-orbit:last-child span { left: auto; right: 18px; bottom: 8px; }
+
+.three-background { position: fixed; inset: 0; opacity: .78; pointer-events: none; }
+main { position: relative; }
+
+.cursor-halo {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 30px;
+  height: 30px;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(calc(var(--pointer-x, 0px) - 50%), calc(var(--pointer-y, 0px) - 50%), 0);
+}
+.cursor-halo[data-visible="true"] { opacity: 1; }
+.cursor-halo::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #70edec80;
+  border-radius: 50%;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.cursor-halo[data-interactive="true"]::before { transform: scale(1.35); border-color: var(--accent); }
